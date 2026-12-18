@@ -10,11 +10,11 @@ function fisherYatesShuffle<T>(array: T[]): T[] {
 
 export class SignGetter {
   private signs: IKanaChar[] = [];
-  private current = 0;
+  private current = -1;
   private size = 0;
 
   constructor(init: IKanaGroups, withBasic: boolean, whitDakuten: boolean, withYoon: boolean) {
-    this.current = 0;
+    this.current = -1;
 
     if (withBasic) {
       this.signs.push(...init.basic.filter<IKanaChar>((item) => !!item));
@@ -35,9 +35,18 @@ export class SignGetter {
   public next(): IKanaChar | null {
     if (this.current < this.size) {
       this.current++;
-      return this.signs[this.current - 1];
+      return this.signs[this.current];
     }
 
     return null;
+  }
+
+  public prev(): IKanaChar {
+    if (this.current > 0) {
+      this.current--;
+      return this.signs[this.current];
+    }
+
+    return this.signs[0];
   }
 }

@@ -14,7 +14,7 @@ import {
 } from "./KanaTable.styles";
 import { KanaRepeating, KanaSection } from "../../components";
 import { useNavigate } from "react-router-dom";
-import { HomeIcon } from "../../icons/HomeIcon";
+import { HomeIcon } from "../../icons";
 
 const DATA: Record<TKanaType, IKanaGroups> = {
   hiragana: hiraganaGroups,

@@ -13,7 +13,8 @@ export const signContainerStyle: CSSObject = {
   fontSize: "min(40dvw, 35dvh)",
   lineHeight: "min(40dvw, 35dvh)",
   flexDirection: "column",
-  cursor: "pointer",
+  cursor: "default",
+  textSizeAdjust: "100%",
 };
 
 export const signSubtitleStyle = {
@@ -22,20 +23,54 @@ export const signSubtitleStyle = {
   whiteSpace: "break-spaces",
 };
 
-export const abortButtonStyle: CSSObject = {
-  ...getButtonStyle(false),
-  ...getFixedStyle(8),
-  background: "#ff3131",
-  borderColor: "#ff3131",
+export const footerStyle: CSSObject = { ...getFixedStyle(8), display: "flex", gap: "8px" };
 
+export const prevZoneStyle: CSSObject = {
+  width: "33%",
+  height: "calc(100% - max(8dvh, 64px))",
+  background: "transparent",
+  position: "absolute",
+  top: 0,
+  left: 0,
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  lineHeight: "42px",
+  fontSize: "42px",
+};
+
+export const iconStyle: CSSObject = {
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  marginTop: "12px",
+  color: "#ff3131",
+  borderRadius: "4px",
+  cursor: "pointer",
+  height: "max(8dvh, 64px)",
+  width: "max(8dvh, 64px)",
+  flexShrink: 0,
+  background: "#d9d9d9",
+  borderColor: "#ff3131",
+  transition: "150ms",
   ":hover": {
-    background: "#ee5e5e",
+    background: "#c9c9c9",
     borderColor: "#ee5e5e",
   },
   ":active": {
-    background: "#c72b2b",
+    background: "#878787",
     borderColor: "#c72b2b",
   },
+};
+
+export const buttonStyle: CSSObject = {
+  ...getButtonStyle(false),
+  height: "max(8dvh, 64px)",
+  fontSize: "max(3dvh, 24px)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  userSelect: "none",
 };
 
 export const getMaskStyle = (open: boolean): CSSObject => ({

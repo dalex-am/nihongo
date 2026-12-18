@@ -10,13 +10,17 @@ import {
   type TRepeatingSettings,
 } from "../../components";
 import {
-  abortButtonStyle,
+  buttonStyle,
+  footerStyle,
   getDialogStyle,
   getMaskStyle,
+  iconStyle,
   mainContentWrapperStyle,
+  prevZoneStyle,
   signContainerStyle,
   signSubtitleStyle,
 } from "./KanaRepeating.styles";
+import { ArrowLeft, StopIcon } from "../../icons";
 
 const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onStart }) => {
   const [settings, setSettings] = useState<TRepeatingSettings>(repeatingInitialSettings);
@@ -63,6 +67,19 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
       }
     };
   }, [showCurrentAnswer, showSettings, isPaused, signGetter, settings]);
+
+  const prevHandler = () => {
+    if (!signGetter) {
+      return;
+    }
+
+    if (showCurrentAnswer) {
+      setShowCurrentAnswer(false);
+      setCurrentSign(signGetter.prev());
+    } else {
+      setCurrentSign(signGetter.prev());
+    }
+  };
 
   const nextHandler = () => {
     if (!signGetter) {
@@ -120,16 +137,28 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
     setTimeout(onCancel, 100);
   }, [onCancel]);
 
+  const footer = (
+    <div css={footerStyle}>
+      <div css={iconStyle} onClick={handleCancel}>
+        <StopIcon />
+      </div>
+      <button css={buttonStyle} onClick={handleContentClick}>
+        {settings.mode === "click" ? "Далее" : isPaused ? "Запуск" : "Пауза"}
+      </button>
+    </div>
+  );
+
   return (
     <>
       <div css={mainContentWrapperStyle}>
         {!showSettings && (
-          <div css={signContainerStyle} onClick={handleContentClick}>
+          <div css={signContainerStyle}>
+            <div css={prevZoneStyle} onClick={prevHandler}>
+              <ArrowLeft />
+            </div>
             {currentSign?.char}
             <div css={signSubtitleStyle}>{showCurrentAnswer ? currentSign?.en : " "}</div>
-            <button css={abortButtonStyle} onClick={handleCancel}>
-              Завершить
-            </button>
+            {footer}
           </div>
         )}
         {showSettings && <div onClick={handleCancel} css={getMaskStyle(open)} />}
