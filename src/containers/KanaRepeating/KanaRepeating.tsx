@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type FC } from "react";
+import { memo, useCallback, useState, type FC } from "react";
 import type { IKanaRepeatingProps } from "./KanaRepeating.types";
 import { type IKanaChar } from "../../utils/const";
 import { hiraganaGroups } from "../../utils/hiragana";
@@ -6,21 +6,13 @@ import { katakanaGroups } from "../../utils/katakana";
 import { SignGetter } from "../../utils/signGetter";
 import {
   repeatingInitialSettings,
+  RepeatingLayout,
   RepeatingSettingsForm,
+  TestFooter,
   type TRepeatingSettings,
 } from "../../components";
-import {
-  buttonStyle,
-  footerStyle,
-  getDialogStyle,
-  getMaskStyle,
-  iconStyle,
-  mainContentWrapperStyle,
-  prevZoneStyle,
-  signContainerStyle,
-  signSubtitleStyle,
-} from "./KanaRepeating.styles";
-import { ArrowLeft, StopIcon } from "../../icons";
+import { signSubtitleStyle } from "./KanaRepeating.styles";
+import { useRepeatingNavigation, useRepeatingTimer } from "../../utils/hooks";
 
 const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onStart }) => {
   const [settings, setSettings] = useState<TRepeatingSettings>(repeatingInitialSettings);
@@ -31,90 +23,53 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
   const [isPaused, setIsPaused] = useState(true);
   const [open, setOpen] = useState(true);
 
-  const remainingRef = useRef(settings.interval);
-  const stepStartedAtRef = useRef(0);
-
-  useEffect(() => {
-    if (showSettings || isPaused || settings.mode !== "auto") {
-      return;
-    }
-    if (!signGetter) {
-      return;
-    }
-
-    const delay = remainingRef.current;
-    stepStartedAtRef.current = Date.now();
-    let completed = false;
-
-    const id = setTimeout(() => {
-      completed = true;
-      remainingRef.current = settings.interval;
-
-      setShowCurrentAnswer((prev) => {
-        if (!prev) {
-          return true;
-        }
-        setCurrentSign(signGetter.next());
-        return false;
-      });
-    }, delay);
-
-    return () => {
-      clearTimeout(id);
-      if (!completed) {
-        const spent = Date.now() - stepStartedAtRef.current;
-        remainingRef.current = Math.max(0, delay - spent);
+  const handleTick = useCallback(() => {
+    setShowCurrentAnswer((prev) => {
+      if (!prev) {
+        return true;
       }
-    };
-  }, [showCurrentAnswer, showSettings, isPaused, signGetter, settings]);
+      setCurrentSign((cur) => signGetter?.next() ?? cur);
+      return false;
+    });
+  }, [signGetter]);
 
-  const prevHandler = () => {
-    if (!signGetter) {
-      return;
-    }
+  const { resetTimer } = useRepeatingTimer({
+    interval: settings.interval,
+    enabled: !showSettings && settings.mode === "auto" && !!signGetter,
+    paused: isPaused,
+    tickKey: showCurrentAnswer,
+    onTick: handleTick,
+  });
 
-    if (showCurrentAnswer) {
-      setShowCurrentAnswer(false);
-      setCurrentSign(signGetter.prev());
-    } else {
-      setCurrentSign(signGetter.prev());
-    }
-  };
+  const togglePause = useCallback(() => {
+    setIsPaused((p) => !p);
+  }, []);
 
-  const nextHandler = () => {
-    if (!signGetter) {
-      return;
-    }
-
-    if (!showCurrentAnswer) {
-      setShowCurrentAnswer(true);
-    } else {
-      setShowCurrentAnswer(false);
-      setCurrentSign(signGetter.next());
-    }
-  };
-
-  const resetTimer = useCallback(() => {
-    remainingRef.current = settings.interval;
-    stepStartedAtRef.current = Date.now();
-  }, [settings.interval]);
+  const { prev: prevHandler, handleContentClick } = useRepeatingNavigation<IKanaChar>({
+    signGetter,
+    showAnswer: showCurrentAnswer,
+    setShowAnswer: setShowCurrentAnswer,
+    setCurrentSign,
+    mode: settings.mode,
+    togglePause,
+  });
 
   const handleRepeatingFormSubmit = useCallback(
-    (settings: TRepeatingSettings) => {
-      setSettings(settings);
+    (next: TRepeatingSettings) => {
+      setSettings(next);
       setShowSettings(false);
       onStart();
 
       const getter = new SignGetter(
         kana === "hiragana" ? hiraganaGroups : katakanaGroups,
-        settings.withBasic,
-        settings.withDakuten,
-        settings.withYoon,
+        next.withBasic,
+        next.withDakuten,
+        next.withYoon,
       );
       setSignGetter(getter);
       setCurrentSign(getter.next());
 
-      if (settings.mode === "auto") {
+      if (next.mode === "auto") {
         resetTimer();
         setIsPaused(false);
       }
@@ -122,53 +77,29 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
     [kana, onStart, resetTimer],
   );
 
-  const handleContentClick = () => {
-    if (settings.mode === "click") {
-      nextHandler();
-    } else {
-      // auto-режим: клик переключает паузу
-      setIsPaused((p) => !p);
-    }
-  };
-
   const handleCancel = useCallback(() => {
     setOpen(false);
-
     setTimeout(onCancel, 100);
   }, [onCancel]);
 
-  const footer = (
-    <div css={footerStyle}>
-      <div css={iconStyle} onClick={handleCancel}>
-        <StopIcon />
-      </div>
-      <button css={buttonStyle} onClick={handleContentClick}>
-        {settings.mode === "click" ? "Далее" : isPaused ? "Запуск" : "Пауза"}
-      </button>
-    </div>
-  );
-
   return (
-    <>
-      <div css={mainContentWrapperStyle}>
-        {!showSettings && (
-          <div css={signContainerStyle}>
-            <div css={prevZoneStyle} onClick={prevHandler}>
-              <ArrowLeft />
-            </div>
-            {currentSign?.char}
-            <div css={signSubtitleStyle}>{showCurrentAnswer ? currentSign?.en : " "}</div>
-            {footer}
-          </div>
-        )}
-        {showSettings && <div onClick={handleCancel} css={getMaskStyle(open)} />}
-      </div>
-      {showSettings && (
-        <div css={getDialogStyle(open)}>
-          <RepeatingSettingsForm onSubmit={handleRepeatingFormSubmit} />
-        </div>
-      )}
-    </>
+    <RepeatingLayout
+      showSettings={showSettings}
+      open={open}
+      onCancel={handleCancel}
+      onPrev={prevHandler}
+      settingsForm={<RepeatingSettingsForm onSubmit={handleRepeatingFormSubmit} />}
+      footer={
+        <TestFooter
+          onCancel={handleCancel}
+          onAction={handleContentClick}
+          actionLabel={settings.mode === "click" ? "Далее" : isPaused ? "Запуск" : "Пауза"}
+        />
+      }
+    >
+      {currentSign?.char}
+      <div css={signSubtitleStyle}>{showCurrentAnswer ? currentSign?.en : " "}</div>
+    </RepeatingLayout>
   );
 };
 

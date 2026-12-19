@@ -4,17 +4,13 @@ import { hiraganaGroups } from "../../utils/hiragana";
 import { katakanaGroups } from "../../utils/katakana";
 import type { IKanaTableProps, TKanaType } from "./KanaTable.types";
 import {
-  buttonStyle,
-  footerStyle,
-  iconStyle,
   repeatingWrapperStyle,
   sectionsWrapperStyle,
   titleStyle,
   wrapperStyle,
 } from "./KanaTable.styles";
-import { KanaRepeating, KanaSection } from "../../components";
+import { KanaRepeating, KanaSection, TestFooter } from "../../components";
 import { useNavigate } from "react-router-dom";
-import { HomeIcon } from "../../icons";
 
 const DATA: Record<TKanaType, IKanaGroups> = {
   hiragana: hiraganaGroups,
@@ -29,9 +25,9 @@ export const KanaTable: FC<IKanaTableProps> = memo(({ kana }) => {
   const data = DATA[kana];
   const label = kana === "hiragana" ? "Хирагана (ひらがな)" : "Катакана (カタカナ)";
 
-  const startTestHandler = () => {
+  const startTestHandler = useCallback(() => {
     setDialogActive(true);
-  };
+  }, []);
 
   const handleCloseDialog = useCallback(() => {
     setDialogActive(false);
@@ -41,6 +37,10 @@ export const KanaTable: FC<IKanaTableProps> = memo(({ kana }) => {
   const handleStartTest = useCallback(() => {
     setTestActive(true);
   }, []);
+
+  const handleHomeClick = useCallback(() => {
+    navigate("/");
+  }, [navigate]);
 
   return (
     <div css={wrapperStyle}>
@@ -53,19 +53,11 @@ export const KanaTable: FC<IKanaTableProps> = memo(({ kana }) => {
         </div>
       )}
       {!dialogIsActive && !testIsActive && (
-        <div css={footerStyle}>
-          <div
-            css={iconStyle}
-            onClick={() => {
-              navigate("/");
-            }}
-          >
-            <HomeIcon height="max(8dvh, 64px)" width="max(8dvh, 64px)" />
-          </div>
-          <div css={buttonStyle} onClick={startTestHandler}>
-            Тестирование
-          </div>
-        </div>
+        <TestFooter
+          onHome={handleHomeClick}
+          actionLabel="Тестирование"
+          onAction={startTestHandler}
+        />
       )}
       {dialogIsActive && (
         <div css={repeatingWrapperStyle}>

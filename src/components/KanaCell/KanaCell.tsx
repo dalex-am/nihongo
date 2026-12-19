@@ -4,7 +4,7 @@ import { cellStyle, charStyle, enStyle } from "./KanaCell.styles";
 
 export const KanaCell: FC<IKanaCellProps> = ({ item }) => {
   return (
-    <div css={cellStyle} title={`${item.ru} / ${item.en}`}>
+    <div css={cellStyle}>
       <span css={charStyle}>{item.char}</span>
       <span css={enStyle}>{item.en}</span>
     </div>

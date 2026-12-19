@@ -6,6 +6,7 @@ import { linkContentStyle, linkStyle, wrapperStyle } from "./MainMenu.styles";
 const menuItems = [
   { name: "ひらがな", route: "hiragana" },
   { name: "カタカナ", route: "katakana" },
+  { name: "漢字", route: "kanji" },
 ];
 
 export const MainMenu: FC<IMainMenuProps> = () => {
