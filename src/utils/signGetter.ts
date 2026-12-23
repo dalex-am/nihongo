@@ -31,6 +31,10 @@ export class SignGetter {
       return this.signs[this.current];
     }
 
+    if (this.current === this.size - 1) {
+      this.current++;
+    }
+
     return null;
   }
 
