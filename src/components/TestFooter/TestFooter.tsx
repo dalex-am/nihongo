@@ -18,7 +18,7 @@ export const TestFooter: FC<ITestFooterProps> = memo(
       <div css={footerStyle}>
         {onCancel ? (
           <div css={isEnd ? cancelIconEndStyle : cancelIconStyle} onClick={onCancel}>
-            {isEnd ? "Выйти" : <StopIcon />}
+            {isEnd ? "Выйти" : <StopIcon height="max(8dvh, 64px)" width="max(8dvh, 64px)" />}
           </div>
         ) : (
           <div css={iconStyle} onClick={onHome ?? (() => navigate("/"))}>

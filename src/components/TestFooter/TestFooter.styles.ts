@@ -36,7 +36,8 @@ export const cancelIconStyle: CSSObject = {
   flexShrink: 0,
   background: "#d9d9d9",
   borderColor: "#ff3131",
-  transition: "150ms",
+  transitionProperty: "width, color, background-color, border-color",
+  transitionDuration: "150ms",
   ":hover": {
     background: "#c9c9c9",
     borderColor: "#ee5e5e",

@@ -1,8 +1,13 @@
 import type { FC } from "react";
 
-export const StopIcon: FC = () => {
+export const StopIcon: FC<{ width?: string; height?: string }> = ({ height, width }) => {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      width={width ?? "8dvh"}
+      height={height ?? "8dvh"}
+    >
       <path
         d="M16 3H4c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1"
         fill="currentColor"
