@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 export interface IRepeatingSignGetter<T> {
   next(): T | null;
@@ -42,7 +42,32 @@ export const useRepeatingNavigation = <T>({
     }
   }, [signGetter, showAnswer, setShowAnswer, setCurrentSign]);
 
-  const handleContentClick = useCallback(() => {
+  const handleArrowKeyPress = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        prev();
+      }
+
+      if (event.key === "ArrowRight" && mode === "click") {
+        next();
+      }
+
+      if (event.key === " " && mode === "auto") {
+        togglePause();
+      }
+    },
+    [prev, next, togglePause, mode],
+  );
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleArrowKeyPress);
+
+    return () => {
+      window.removeEventListener("keydown", handleArrowKeyPress);
+    };
+  }, [handleArrowKeyPress]);
+
+  const handleButtonClick = useCallback(() => {
     if (mode === "click") {
       next();
     } else {
@@ -50,5 +75,5 @@ export const useRepeatingNavigation = <T>({
     }
   }, [mode, next, togglePause]);
 
-  return { prev, next, handleContentClick };
+  return { prev, handleButtonClick };
 };

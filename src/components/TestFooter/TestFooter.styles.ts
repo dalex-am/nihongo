@@ -47,6 +47,22 @@ export const cancelIconStyle: CSSObject = {
   },
 };
 
+export const cancelIconEndStyle: CSSObject = {
+  ...cancelIconStyle,
+  background: "#ff3131",
+  borderColor: "#ff3131",
+  ":hover": {
+    background: "#ee5e5e",
+    borderColor: "#ee5e5e",
+  },
+  ":active": {
+    background: "#c72b2b",
+    borderColor: "#c72b2b",
+  },
+  color: "#fff",
+  fontSize: "max(3dvh, 24px)",
+  width: "100%",
+};
 export const buttonStyle: CSSObject = {
   ...getButtonStyle(false),
   height: "max(8dvh, 64px)",

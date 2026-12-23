@@ -4,4 +4,5 @@ export interface ITestFooterProps {
   onAction: () => void;
   actionLabel: string;
   actionDisabled?: boolean;
+  isEnd?: boolean;
 }

@@ -26,7 +26,7 @@ export class SignGetter {
   }
 
   public next(): IKanaChar | null {
-    if (this.current < this.size) {
+    if (this.current < this.size - 1) {
       this.current++;
       return this.signs[this.current];
     }

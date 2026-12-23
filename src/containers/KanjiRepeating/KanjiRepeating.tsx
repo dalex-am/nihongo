@@ -30,7 +30,7 @@ const KanjiRepeatingComponent: FC<IKanjiRepeatingProps> = ({ onCancel, onStart }
       if (!prev) {
         return true;
       }
-      setCurrentSign((cur) => signGetter?.next() ?? cur);
+      setCurrentSign(signGetter?.next());
       return false;
     });
   }, [signGetter]);
@@ -47,7 +47,7 @@ const KanjiRepeatingComponent: FC<IKanjiRepeatingProps> = ({ onCancel, onStart }
     setIsPaused((p) => !p);
   }, []);
 
-  const { prev: prevHandler, handleContentClick } = useRepeatingNavigation<IKanjiItem>({
+  const { prev: prevHandler, handleButtonClick } = useRepeatingNavigation<IKanjiItem>({
     signGetter,
     showAnswer: showCurrentAnswer,
     setShowAnswer: setShowCurrentAnswer,
@@ -89,8 +89,9 @@ const KanjiRepeatingComponent: FC<IKanjiRepeatingProps> = ({ onCancel, onStart }
       footer={
         <TestFooter
           onCancel={handleCancel}
-          onAction={handleContentClick}
+          onAction={handleButtonClick}
           actionLabel={settings.mode === "click" ? "Далее" : isPaused ? "Запуск" : "Пауза"}
+          isEnd={currentSign === null}
         />
       }
     >

@@ -28,7 +28,7 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
       if (!prev) {
         return true;
       }
-      setCurrentSign((cur) => signGetter?.next() ?? cur);
+      setCurrentSign(signGetter?.next());
       return false;
     });
   }, [signGetter]);
@@ -45,7 +45,7 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
     setIsPaused((p) => !p);
   }, []);
 
-  const { prev: prevHandler, handleContentClick } = useRepeatingNavigation<IKanaChar>({
+  const { prev: prevHandler, handleButtonClick } = useRepeatingNavigation<IKanaChar>({
     signGetter,
     showAnswer: showCurrentAnswer,
     setShowAnswer: setShowCurrentAnswer,
@@ -92,8 +92,9 @@ const KanaRepeatingComponent: FC<IKanaRepeatingProps> = ({ kana, onCancel, onSta
       footer={
         <TestFooter
           onCancel={handleCancel}
-          onAction={handleContentClick}
+          onAction={handleButtonClick}
           actionLabel={settings.mode === "click" ? "Далее" : isPaused ? "Запуск" : "Пауза"}
+          isEnd={currentSign === null}
         />
       }
     >
